@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>엔진 옵챗방 공지</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23000000'/><text y='74' x='50' text-anchor='middle' font-size='64' font-family='Arial Black,sans-serif' font-weight='900' fill='white'>W</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #ffffff;
+    --bg2: #f7f7f7;
+    --border: #e8e8e8;
+    --text: #111111;
+    --muted: #888888;
+    --accent: #d63384;
+    --accent2: #9b59b6;
+    --header-bg: #1a1a2e;
+    --header-text: #ffffff;
+    --badge-bg: #3b82f6;
+    --badge-text: #ffffff;
+    --link: #d63384;
+    --font-size: 14px;
+    --title-size: 16px;
+    --header-title-size: 28px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'Noto Sans KR', sans-serif;
+    background: var(--bg2);
+    color: var(--text);
+    font-size: var(--font-size);
+    min-height: 100vh;
+    max-width: 480px;
+    margin: 0 auto;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* ===== LIST VIEW ===== */
+  #list-view { display: block; }
+  #detail-view { display: none; }
+
+  /* 헤더 */
+  .app-header {
+    background: var(--header-bg);
+    padding: 0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-banner {
+    padding: 0;
+    text-align: left;
+    position: relative;
+    background: linear-gradient(160deg, #1c3a5e 0%, #1a2a4a 30%, #2d1b4e 65%, #1a1a2e 100%);
+    min-height: 155px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    overflow: hidden;
+  }
+  .header-banner::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 72% 25%, rgba(100,160,255,0.2) 0%, transparent 50%),
+      radial-gradient(ellipse at 15% 85%, rgba(80,40,140,0.28) 0%, transparent 48%);
+    pointer-events: none;
+  }
+  .header-banner::after {
+    content: '';
+    position: absolute;
+    top: -30px; right: -10px;
+    width: 200px; height: 200px;
+    background: radial-gradient(circle, rgba(140,200,255,0.13) 0%, transparent 65%);
+    pointer-events: none;
+  }
+  .header-inner {
+    position: relative;
+    z-index: 1;
+    padding: 0 18px 16px;
+  }
+  .header-banner h1 {
+    font-size: var(--header-title-size);
+    font-weight: 900;
+    color: var(--header-text);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    line-height: 1.1;
+    margin-bottom: 10px;
+  }
+  .header-sub {
+    font-size: 11.5px;
+    color: rgba(255,255,255,0.55);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .header-check { color: rgba(255,255,255,0.85); }
+  .membership-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.3);
+    color: #fff;
+    padding: 7px 14px;
+    border-radius: 20px;
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .membership-btn:hover { background: rgba(255,255,255,0.2); }
+  .membership-icon { font-size: 13px; }
+
+  /* 탭 바 */
+  .tab-bar {
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 0 4px;
+  }
+  .tab-bar::-webkit-scrollbar { display: none; }
+  .tab-item {
+    padding: 12px 14px;
+    font-size: 13px;
+    color: var(--muted);
+    white-space: nowrap;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: color 0.15s;
+    font-weight: 400;
+  }
+  .tab-item.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+    font-weight: 600;
+  }
+
+  /* 필터 탭 */
+  .filter-bar {
+    background: var(--bg);
+    padding: 10px 14px;
+    display: flex;
+    gap: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .filter-btn {
+    padding: 5px 14px;
+    border-radius: 16px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--muted);
+    transition: all 0.15s;
+  }
+  .filter-btn.active {
+    background: var(--badge-bg);
+    border-color: var(--badge-bg);
+    color: #fff;
+  }
+
+  /* 공지 목록 */
+  .notice-list {
+    background: var(--bg);
+    margin-top: 8px;
+  }
+  .notice-item {
+    padding: 16px 18px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    transition: background 0.1s;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    position: relative;
+  }
+  .notice-item:hover { background: #fafafa; }
+  .notice-item:active { background: #f0f0f0; }
+
+  .notice-item-title {
+    font-size: var(--title-size);
+    font-weight: 500;
+    color: var(--text);
+    line-height: 1.45;
+    display: flex;
+    align-items: flex-start;
+    gap: 4px;
+  }
+  .new-dot {
+    display: inline-block;
+    width: 7px; height: 7px;
+    background: #ef4444;
+    border-radius: 50%;
+    flex-shrink: 0;
+    margin-top: 5px;
+  }
+  .notice-item-date {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  /* ===== DETAIL VIEW ===== */
+  .detail-header {
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .back-btn {
+    width: 32px; height: 32px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    font-size: 18px;
+    color: var(--text);
+    flex-shrink: 0;
+    border-radius: 50%;
+    transition: background 0.15s;
+  }
+  .back-btn:hover { background: var(--bg2); }
+  .detail-header-title {
+    font-size: 14px;
+    font-weight: 600;
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .detail-header-actions {
+    display: flex;
+    gap: 8px;
+    color: var(--muted);
+    font-size: 18px;
+  }
+
+  .detail-body {
+    background: var(--bg);
+    padding: 20px 18px;
+    min-height: calc(100vh - 60px);
+  }
+
+  .detail-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.5;
+    margin-bottom: 6px;
+  }
+  .detail-date {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .detail-content {
+    font-size: var(--font-size);
+    line-height: 1.8;
+    color: var(--text);
+  }
+
+  .detail-content p {
+    margin-bottom: 0.6em;
+  }
+
+  .detail-content .section-head {
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 15px;
+    margin: 1.4em 0 0.6em;
+    display: block;
+  }
+
+  .detail-content .bracket-head {
+    font-weight: 700;
+    font-size: 15px;
+    margin: 1.4em 0 0.6em;
+    display: block;
+  }
+
+  .detail-content .condition-line {
+    font-weight: 600;
+    margin: 0.8em 0 0.4em;
+    display: block;
+  }
+
+  .detail-content .highlight {
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .detail-content .highlight2 {
+    color: var(--accent2);
+    font-weight: 600;
+  }
+
+  .detail-content .bullet {
+    padding-left: 1em;
+    color: var(--text);
+    display: block;
+    margin-bottom: 0.3em;
+  }
+  .detail-content .note {
+    padding-left: 1em;
+    color: var(--muted);
+    display: block;
+    margin-bottom: 0.3em;
+    font-size: 13px;
+    text-indent: -1em;
+  }
+  .detail-content .note::before {
+    content: '* ';
+    color: var(--accent);
+  }
+
+  .detail-content .sched-block {
+    margin: 0.4em 0;
+    display: block;
+  }
+  .detail-content .sched-key {
+    font-weight: 700;
+  }
+  .detail-content .sched-val {
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .detail-content .num-item {
+    margin: 0.8em 0 0.2em;
+    font-weight: 700;
+    display: block;
+  }
+
+  .detail-content .footer-note {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 1.6em;
+    padding-top: 1.2em;
+    border-top: 1px solid var(--border);
+    display: block;
+    line-height: 1.7;
+  }
+  .detail-content .closing {
+    margin-top: 1.2em;
+    font-weight: 500;
+    display: block;
+    color: var(--text);
+  }
+
+  /* ===== 커스터마이저 ===== */
+  #panel-fab {
+    position: fixed;
+    bottom: 20px; right: 16px;
+    width: 46px; height: 46px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    font-size: 18px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 16px rgba(214,51,132,0.4);
+    z-index: 200;
+    border: none;
+  }
+  #design-panel {
+    position: fixed;
+    bottom: 74px; right: 14px;
+    width: 270px;
+    background: #fff;
+    border: 1px solid #e0e0e0;
+    border-radius: 16px;
+    padding: 14px;
+    z-index: 199;
+    display: none;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+    font-family: 'Noto Sans KR', sans-serif;
+  }
+  .panel-title {
+    font-size: 13px; font-weight: 700; color: #111;
+    margin-bottom: 10px;
+  }
+  .panel-row {
+    margin-bottom: 10px;
+  }
+  .panel-label {
+    font-size: 11px; color: #888; font-weight: 600;
+    letter-spacing: 0.04em; text-transform: uppercase;
+    display: block; margin-bottom: 4px;
+  }
+  .panel-row input[type=color] {
+    width: 100%; height: 30px;
+    border: 1px solid #e0e0e0; border-radius: 6px;
+    cursor: pointer; background: none;
+  }
+  .slider-wrap {
+    display: flex; align-items: center; gap: 8px;
+  }
+  .slider-wrap input[type=range] {
+    flex: 1; accent-color: var(--accent);
+  }
+  .slider-val {
+    font-size: 11px; color: #888; min-width: 26px;
+  }
+  .panel-reset {
+    width: 100%; margin-top: 6px;
+    padding: 7px; background: #f5f5f5;
+    border: 1px solid #e0e0e0; border-radius: 8px;
+    font-size: 12px; color: #888; cursor: pointer;
+    font-family: 'Noto Sans KR', sans-serif;
+  }
+
+  /* 신청하기 링크 */
+  .apply-link {
+    color: var(--accent);
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .apply-link:hover { opacity: 0.8; }
+
+  /* 팝업 오버레이 */
+  .popup-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.55);
+    z-index: 300;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    animation: fadeIn 0.2s ease;
+  }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  .popup-sheet {
+    background: #fff;
+    width: 100%;
+    max-width: 480px;
+    border-radius: 20px 20px 0 0;
+    padding: 0 0 32px;
+    animation: slideUp 0.25s ease;
+    overflow: hidden;
+  }
+  @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+
+  .popup-handle {
+    display: flex;
+    justify-content: center;
+    padding: 12px 0 6px;
+  }
+  .popup-handle::after {
+    content: '';
+    width: 36px; height: 4px;
+    background: #e0e0e0;
+    border-radius: 2px;
+  }
+
+  .popup-header {
+    padding: 4px 18px 14px;
+    border-bottom: 1px solid #f0f0f0;
+  }
+  .popup-tag {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .popup-tag span {
+    background: #f0f0f0;
+    color: #555;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 4px;
+  }
+  .popup-tag .tag-win {
+    background: #fff0f5;
+    color: var(--accent);
+  }
+  .popup-artist {
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    margin-bottom: 5px;
+  }
+  .popup-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #111;
+    line-height: 1.45;
+    margin-bottom: 6px;
+  }
+  .popup-date {
+    font-size: 12px;
+    color: #888;
+  }
+
+  .popup-body {
+    padding: 18px 18px 0;
+  }
+  .popup-notice {
+    background: #fff8f0;
+    border: 1px solid #fde8c8;
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 12.5px;
+    color: #666;
+    line-height: 1.7;
+    margin-bottom: 16px;
+  }
+  .popup-notice strong { color: #e07000; }
+
+  .popup-btn-wrap {
+    padding: 0 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 16px;
+  }
+  .popup-btn-apply {
+    width: 100%;
+    padding: 14px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 700;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    font-family: 'Noto Sans KR', sans-serif;
+    transition: opacity 0.15s;
+  }
+  .popup-btn-apply:hover { opacity: 0.9; }
+  .popup-btn-cancel {
+    width: 100%;
+    padding: 12px;
+    background: #f5f5f5;
+    color: #888;
+    font-size: 14px;
+    font-weight: 500;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    font-family: 'Noto Sans KR', sans-serif;
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== LIST VIEW ===== -->
+<div id="list-view">
+  <div class="app-header">
+    <div class="header-banner">
+      <div class="header-inner">
+        <div class="header-sub">1,391만 members · <span class="header-check">✓ 가입완료</span></div>
+        <h1>ENHYPEN</h1>
+        <div class="membership-btn">
+          <span class="membership-icon">🛡</span> Membership <span style="opacity:0.7; font-size:10px;">∨</span>
+        </div>
+      </div>
+    </div>
+    <div class="tab-bar">
+      <div class="tab-item">Fan Letter</div>
+      <div class="tab-item">Media</div>
+      <div class="tab-item">LIVE</div>
+      <div class="tab-item">Party</div>
+      <div class="tab-item active">Notice</div>
+      <div class="tab-item">Shop ↗</div>
+    </div>
+  </div>
+
+  <div class="filter-bar">
+    <div class="filter-btn active">공지</div>
+    <div class="filter-btn">캘린더</div>
+  </div>
+
+  <div class="notice-list">
+    <div class="notice-item" onclick="showDetail()">
+      <div class="notice-item-title">
+        [공지] 260404 제1회 엔진의 밤 참여 신청 안내
+        <span class="new-dot"></span>
+      </div>
+      <div class="notice-item-date">2026.03.23</div>
+    </div>
+    <div class="notice-item">
+      <div class="notice-item-title">[공지] Artist-Made Collection by ENHYPEN POP-UP in FRANKFURT 이용안내</div>
+      <div class="notice-item-date">2026.03.21</div>
+    </div>
+    <div class="notice-item">
+      <div class="notice-item-title">[공지] Artist-Made Collection by ENHYPEN POP-UP in MANILA 이용안내</div>
+      <div class="notice-item-date">2026.03.16</div>
+    </div>
+    <div class="notice-item">
+      <div class="notice-item-title">[공지] Artist-Made Collection by ENHYPEN POP-UP in SYDNEY 오픈 일정 확정 안내</div>
+      <div class="notice-item-date">2026.03.13</div>
+    </div>
+    <div class="notice-item">
+      <div class="notice-item-title">[공지] ENHYPEN 향후 활동 안내</div>
+      <div class="notice-item-date">2026.03.10</div>
+    </div>
+    <div class="notice-item">
+      <div class="notice-item-title">[공지] Artist-Made Collection by ENHYPEN POP-UP in MADRID 이용안내(+SPA)</div>
+      <div class="notice-item-date">2026.03.09</div>
+    </div>
+    <div class="notice-item">
+      <div class="notice-item-title">[공지] ENHYPEN 'THE SIN : VANISH' 발매 기념 음원 다운로드 / MV스트리밍 / 위버스 리스닝파티 이벤트 당첨자 안내</div>
+      <div class="notice-item-date">2026.03.09</div>
+    </div>
+    <div class="notice-item">
+      <div class="notice-item-title">[공지] &lt;ENHYPEN POP-UP in MELBOURNE&gt; 이용 안내</div>
+      <div class="notice-item-date">2026.03.07</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== DETAIL VIEW ===== -->
+<div id="detail-view">
+  <div class="detail-header">
+    <div class="back-btn" onclick="showList()">‹</div>
+    <div class="detail-header-title">공지사항</div>
+    <div class="detail-header-actions">
+      <span style="cursor:pointer">⧉</span>
+      <span style="cursor:pointer; margin-left:4px">↗</span>
+    </div>
+  </div>
+
+  <div class="detail-body">
+    <div class="detail-title">[공지] 260404 제1회 엔진의 밤 참여 신청 안내</div>
+    <div class="detail-date">03.23. 21:00</div>
+
+    <div class="detail-content">
+      <p>안녕하세요.<br>엔진 옵챗방입니다.</p>
+
+      <p>2026년 4월 4일 (토) 제1회 엔진의 밤 참여 안내입니다.<br>
+      참여하시는 ENGENE 여러분 모두가 안전하고 즐겁게 관람할 수 있도록 해당 공지를 참여 전 꼼꼼하게 읽어 주시길 부탁드립니다.</p>
+
+      <span class="section-head">엔하이픈 'ÈNGENE NIGHT' 비공개방송 참여방법 및 주의사항 안내</span>
+
+      <span class="bracket-head">[참여 안내]</span>
+
+      <span class="condition-line">참여 조건 : <span class="highlight">ENHYPEN 위버스 ENGENE Membership 가입자</span> + <span class="highlight">'THE SIN : VANISH' 앨범 위버스샵 1장 이상 구매자</span></span>
+
+      <span class="bullet">- <span class="highlight2">위버스샵 (KR 발송)</span>에서 'THE SIN : VANISH' 앨범을 구매한 경우만 참여 신청이 가능합니다.</span>
+      <span class="bullet">- 'THE SIN : VANISH' 앨범 버전은 무관하나 <span class="highlight2">Weverse Albums ver., Voice Keyring Ver. 은 해당되지 않습니다.</span></span>
+      <span class="bullet">- [SHOWCASE] THE SIN : VANISH 응모 앨범 구매내역 포함</span>
+
+      <span class="note">이벤트 당첨 발표 이후 본 이벤트 응모 대상 상품 주문 건의 결제 취소 및 환불이 불가합니다.</span>
+      <span class="note">응모 기간 종료 후 당첨자 발표 전 집계 기간 내 본 이벤트 응모 대상 상품의 취소 및 환불이 가능합니다. 다만 취소 또는 환불을 신청하신 경우, 이벤트 당첨 시 무효 처리될 수 있습니다.</span>
+
+      <span class="section-head">&lt;사전녹화&gt;</span>
+
+      <span class="sched-block"><span class="sched-key">녹화예정시간 : </span><span class="sched-val">2026년 4월 4일 (토) 15:30 (KST)</span></span>
+      <span class="sched-block"><span class="sched-key">당첨 인원 : </span><span class="sched-val">정규 10명 (1번 ~ 10번)</span></span>
+
+      <p style="margin-top:0.8em;"><strong>본인확인 장소 및 시간 : </strong><span class="highlight">2026년 4월 4일 (토) MT장소 앞</span><br>
+      - 14:50 ~ 14:59 (KST) / 참여번호 1번 ~ 5번<br>
+      - 15:00 ~ 15:20 (KST) / 참여번호 6번 ~ 10번, 지각</p>
+
+      <p><strong>신청 기간 : </strong><span class="highlight">2026년 3월 23일 (월) 20:00 ~ 20:20 (KST)</span><br>
+      - 당첨자는 20:00(KST)부터 접수된 신청 건을 기준으로 선착순 선정됩니다.</p>
+
+      <p><strong>신청 링크 : </strong><span class="apply-link" onclick="showApplyPopup()">결과 보기 →</span></p>
+
+      <p><strong>당첨자 발표 : </strong><span class="highlight">2026년 3월 23일 (월) 21:00 이전 (KST)</span></p>
+
+      <span class="bracket-head">[참여 신청 및 본인 확인 유의사항]</span>
+      <span class="note">중복 신청 시에도 참여가 가능합니다.</span>
+      <span class="note">기존 엔하이픈(ENHYPEN) 팬 에티켓 안내에 따라, 본 이벤트에서는 팬 에티켓 위반자에 대한 참여 제한 조치가 적용될 수 있습니다.</span>
+      <span class="note">사전 신청을 통해 참여 확정 명단에 포함된 후, 이벤트 당일 불참 혹은 중도 퇴장 3회시 향후 비공개 방송 이벤트에 참여하실 수 없습니다.</span>
+      <span class="note">본 이벤트는 만 20세 이상부터 신청이 가능합니다. 미성년자는 참여가 불가합니다.</span>
+      <span class="note">당첨번호에 해당되는 시간 내 방문하시어 본인 확인을 해주시기 바랍니다. 해당 시간 외에 방문하실 경우, 현장 상황에 따라 본인 확인이 불가할 수 있으니 안내된 시간 내에 방문해주시기 바랍니다. 시간 외 본인 확인이 가능할 시 지각 처리되며 정규 참석자 뒤 순번을 부여합니다.</span>
+      <span class="note">본인 확인 준비물 중 한 가지라도 누락되는 경우, 당일 공개방송 참여가 불가하며 불참 처리됩니다.</span>
+
+      <span class="num-item">1) 위버스샵(KR 발송) 'THE SIN : VANISH' 앨범 1장 이상 구매</span>
+      <span class="bullet">- 당일 현장에서 실물 앨범 확인은 진행하지 않습니다.</span>
+
+      <span class="num-item">2) 이벤트 당일 유효한 최애 포카</span>
+
+      <span class="num-item">3) 신분증</span>
+      <span class="bullet">- 대한민국 국적 : 한국말 가능 여부로 확인 예정</span>
+      <span class="note">신분증의 대여·도용 또는 위조는 관련 법령에 따라 법적 처벌될 수 있는 행위임을 양지해 주시기 바랍니다.</span>
+
+      <span class="bracket-head">[입장 및 관람 시 유의사항]</span>
+      <span class="note">공개방송 현장에서의 퇴장은 모든 방송이 끝난 이후에 가능합니다.</span>
+      <span class="note">입장 시간 및 입장 인원은 현장 상황에 따라 달라질 수 있습니다. 방송국 사정에 따라 시간은 유동적이므로 이 점 참고하여 신청해 주시기 바랍니다.</span>
+      <span class="note">공개방송이 진행되는 스튜디오 내 사진·동영상 촬영 및 녹음이 가능하며, 촬영 및 녹음이 가능한 장비의 반입 또한 가능합니다.</span>
+      <span class="note">ENHYPEN 팬클럽석에서는 공식 응원봉 &amp; 응원밴드를 제외한 모든 개인 응원도구도 환영합니다.</span>
+      <span class="note">공개방송 현장에서 스태프를 통해 ENHYPEN 멤버들에게 편지 전달이 가능합니다. 다만 편지를 포함한 모든 선물은 전달이 불가합니다.</span>
+
+      <span class="footer-note">공지 내용 일부는 필요에 따라 수정, 추가될 수 있으며, 현장 상황에 따라 변경될 수 있습니다. 공지 미확인으로 인한 불이익은 책임지지 않으니 유의 바랍니다.</span>
+      <span class="closing">ENGENE 여러분의 많은 관심과 참여 부탁드립니다.<br><br>감사합니다.</span>
+    </div>
+  </div>
+</div>
+
+<!-- 디자인 패널 -->
+<button id="panel-fab" onclick="togglePanel()">🎨</button>
+
+<div id="design-panel">
+  <div class="panel-title">🎨 디자인 설정</div>
+
+  <div class="panel-row">
+    <span class="panel-label">헤더 배경색</span>
+    <input type="color" value="#1a1a2e" oninput="setVar('--header-bg', this.value)">
+  </div>
+  <div class="panel-row">
+    <span class="panel-label">포인트 색상 (핑크)</span>
+    <input type="color" value="#d63384" oninput="setVar('--accent', this.value)">
+  </div>
+  <div class="panel-row">
+    <span class="panel-label">포인트 색상 2 (보라)</span>
+    <input type="color" value="#9b59b6" oninput="setVar('--accent2', this.value)">
+  </div>
+  <div class="panel-row">
+    <span class="panel-label">배경색</span>
+    <input type="color" value="#ffffff" oninput="setVar('--bg', this.value)">
+  </div>
+  <div class="panel-row">
+    <span class="panel-label">본문 글씨 크기</span>
+    <div class="slider-wrap">
+      <input type="range" min="11" max="18" value="14"
+        oninput="setVarPx('--font-size', this.value); this.nextElementSibling.textContent=this.value+'px'">
+      <span class="slider-val">14px</span>
+    </div>
+  </div>
+  <div class="panel-row">
+    <span class="panel-label">목록 제목 크기</span>
+    <div class="slider-wrap">
+      <input type="range" min="12" max="20" value="16"
+        oninput="setVarPx('--title-size', this.value); this.nextElementSibling.textContent=this.value+'px'">
+      <span class="slider-val">16px</span>
+    </div>
+  </div>
+  <div class="panel-row">
+    <span class="panel-label">헤더 타이틀 크기</span>
+    <div class="slider-wrap">
+      <input type="range" min="16" max="40" value="28"
+        oninput="setVarPx('--header-title-size', this.value); this.nextElementSibling.textContent=this.value+'px'">
+      <span class="slider-val">28px</span>
+    </div>
+  </div>
+
+  <button class="panel-reset" onclick="resetAll()">↩ 기본값으로 되돌리기</button>
+</div>
+
+<script>
+function showDetail() {
+  document.getElementById('list-view').style.display = 'none';
+  document.getElementById('detail-view').style.display = 'block';
+  window.scrollTo(0, 0);
+}
+function showList() {
+  document.getElementById('detail-view').style.display = 'none';
+  document.getElementById('list-view').style.display = 'block';
+  window.scrollTo(0, 0);
+}
+function setVar(name, val) {
+  document.documentElement.style.setProperty(name, val);
+}
+function setVarPx(name, val) {
+  document.documentElement.style.setProperty(name, val + 'px');
+}
+function togglePanel() {
+  const p = document.getElementById('design-panel');
+  p.style.display = p.style.display === 'none' ? 'block' : 'none';
+}
+function resetAll() {
+  const defs = {
+    '--bg': '#ffffff', '--bg2': '#f7f7f7',
+    '--accent': '#d63384', '--accent2': '#9b59b6',
+    '--header-bg': '#1a1a2e',
+    '--font-size': '14px', '--title-size': '16px', '--header-title-size': '28px',
+  };
+  for (const [k, v] of Object.entries(defs)) document.documentElement.style.setProperty(k, v);
+  document.querySelectorAll('input[type=range]').forEach(r => {
+    r.value = r.defaultValue;
+    r.nextElementSibling.textContent = r.defaultValue + 'px';
+  });
+  document.querySelectorAll('input[type=color]').forEach(c => { c.value = c.defaultValue; });
+}
+</script>
+
+<!-- 신청 팝업 -->
+<div id="apply-popup" class="popup-overlay" style="display:none;" onclick="if(event.target===this)closePopup()">
+  <div class="popup-sheet" onclick="event.stopPropagation()">
+    <div style="display:flex; align-items:center; justify-content:space-between; padding:16px 18px 12px;">
+      <span style="font-size:16px; font-weight:700; color:#111;">신청 내역</span>
+      <span onclick="closePopup()" style="font-size:20px; color:#555; cursor:pointer; line-height:1;">✕</span>
+    </div>
+
+    <div style="border-top:1px solid #f0f0f0; padding:18px 18px 0;">
+      <div style="display:flex; gap:6px; margin-bottom:14px;">
+        <span style="background:#e0f7f4; color:#00b09b; font-size:11px; font-weight:700; padding:4px 11px; border-radius:4px;">당첨</span>
+        <span style="background:#e0f7f4; color:#00b09b; font-size:11px; font-weight:600; padding:4px 11px; border-radius:4px;">정규 &nbsp;01번째</span>
+      </div>
+      <div style="font-size:12px; color:#888; font-weight:600; margin-bottom:5px; letter-spacing:0.03em;">ENHYPEN</div>
+      <div style="font-size:15px; font-weight:700; color:#111; line-height:1.5; margin-bottom:8px;">[260404] 제1회 엔진의 밤<br>'ÈNGENE NIGHT' 비공개방송</div>
+      <div style="font-size:12.5px; color:#888;">2026.04.04 (토) 오후 3:30 (KST)</div>
+    </div>
+
+    <div style="padding:16px 18px 0;">
+      <button onclick="closePopup()" style="width:100%; padding:13px; background:#f0f0f0; color:#888; font-size:14px; font-weight:500; border:none; border-radius:12px; cursor:pointer; font-family:'Noto Sans KR',sans-serif;">닫기</button>
+    </div>
+  </div>
+</div>
+<script>
+function showApplyPopup() {
+  document.getElementById('apply-popup').style.display = 'flex';
+  document.body.style.overflow = 'hidden';
+}
+function closePopup() {
+  document.getElementById('apply-popup').style.display = 'none';
+  document.body.style.overflow = '';
+}
+function handleOverlayClick(e) {
+  if (e.target === document.getElementById('apply-popup')) closePopup();
+}
+function submitApply() {
+  closePopup();
+  setTimeout(() => {
+    document.getElementById('result-popup').style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+  }, 200);
+}
+function closeResult() {
+  document.getElementById('result-popup').style.display = 'none';
+  document.body.style.overflow = '';
+}
+</script>
+
+
+<!-- 당첨 결과 팝업 -->
+<div id="result-popup" class="popup-overlay" style="display:none;" onclick="if(event.target===this)closeResult()">
+  <div class="popup-sheet" onclick="event.stopPropagation()">
+    <div style="display:flex; align-items:center; justify-content:space-between; padding:16px 18px 12px;">
+      <span style="font-size:16px; font-weight:700; color:#111;">신청 내역</span>
+      <span onclick="closeResult()" style="font-size:20px; color:#555; cursor:pointer; line-height:1;">✕</span>
+    </div>
+
+    <div style="border-top:1px solid #f0f0f0; padding:18px 18px 0;">
+      <div style="display:flex; gap:6px; margin-bottom:14px;">
+        <span style="background:#e0f7f4; color:#00b09b; font-size:11px; font-weight:700; padding:4px 11px; border-radius:4px;">당첨</span>
+        <span style="background:#e0f7f4; color:#00b09b; font-size:11px; font-weight:600; padding:4px 11px; border-radius:4px;">정규 &nbsp;01번째</span>
+      </div>
+      <div style="font-size:12px; color:#888; font-weight:600; margin-bottom:5px; letter-spacing:0.03em;">ENHYPEN</div>
+      <div style="font-size:15px; font-weight:700; color:#111; line-height:1.5; margin-bottom:8px;">[260404] 제1회 엔진의 밤<br>'ÈNGENE NIGHT' 비공개방송</div>
+      <div style="font-size:12.5px; color:#888;">2026.04.04 (토) 오후 3:30 (KST)</div>
+    </div>
+
+    <div style="padding:16px 18px 0;">
+      <button onclick="closeResult()" style="width:100%; padding:13px; background:#f0f0f0; color:#888; font-size:14px; font-weight:500; border:none; border-radius:12px; cursor:pointer; font-family:'Noto Sans KR',sans-serif;">닫기</button>
+    </div>
+  </div>
+</div>
+</body>
+</html>
